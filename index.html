@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Greenbot — Embedded Systems & AI Platform Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0a0c10;
+    --surface:   #111318;
+    --border:    #1e2330;
+    --accent:    #00e5a0;
+    --accent2:   #3b82f6;
+    --muted:     #4b5563;
+    --text:      #e2e8f0;
+    --text-dim:  #94a3b8;
+    --mono:      'JetBrains Mono', monospace;
+    --sans:      'Inter', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── SCANLINE SIGNATURE ─────────────────────────────── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,229,160,0.015) 2px,
+      rgba(0,229,160,0.015) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ── NAV ────────────────────────────────────────────── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 clamp(1.5rem, 5vw, 4rem);
+    height: 60px;
+    background: rgba(10,12,16,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--text-dim); }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+
+  /* ── HERO ───────────────────────────────────────────── */
+  #home {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6rem clamp(1.5rem, 8vw, 8rem) 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #home::after {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,229,160,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 2rem;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-family: var(--mono);
+    font-size: clamp(2.4rem, 6vw, 5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+    max-width: 14ch;
+  }
+
+  h1 .dim { color: var(--muted); }
+  h1 .hi  { color: var(--accent); }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    color: var(--text-dim);
+    max-width: 52ch;
+    margin-bottom: 2.5rem;
+    line-height: 1.8;
+  }
+
+  .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .tag {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--accent);
+    background: rgba(0,229,160,0.08);
+    border: 1px solid rgba(0,229,160,0.2);
+    padding: 0.3rem 0.7rem;
+    border-radius: 3px;
+    letter-spacing: 0.05em;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 0.75rem 1.6rem;
+    border-radius: 4px;
+    transition: all 0.2s;
+    cursor: pointer;
+    border: none;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0a0c10;
+    font-weight: 700;
+  }
+
+  .btn-primary:hover {
+    background: #00ffb3;
+    box-shadow: 0 0 24px rgba(0,229,160,0.4);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ── SECTION COMMONS ────────────────────────────────── */
+  section {
+    padding: 6rem clamp(1.5rem, 8vw, 8rem);
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--accent);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  h2 {
+    font-family: var(--mono);
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 3rem;
+    color: var(--text);
+  }
+
+  /* ── ABOUT / SKILLS ─────────────────────────────────── */
+  #about {
+    border-top: 1px solid var(--border);
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .about-bio {
+    color: var(--text-dim);
+    line-height: 1.9;
+  }
+
+  .about-bio p + p { margin-top: 1rem; }
+
+  .skills-grid {
+    display: grid;
+    gap: 1.2rem;
+  }
+
+  .skill-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .skill-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .skill-name {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--text);
+    letter-spacing: 0.04em;
+  }
+
+  .skill-level {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+  }
+
+  .skill-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .skill-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transform-origin: left;
+    animation: fillBar 1s ease forwards;
+  }
+
+  @keyframes fillBar {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+
+  /* ── PROJECTS ───────────────────────────────────────── */
+  #projects {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .project-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.8rem;
+    transition: border-color 0.2s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .project-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+
+  .project-card:hover {
+    border-color: rgba(0,229,160,0.3);
+    transform: translateY(-3px);
+  }
+
+  .project-card:hover::before { transform: scaleX(1); }
+
+  .project-type {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+
+  .project-title {
+    font-family: var(--mono);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.6rem;
+  }
+
+  .project-desc {
+    font-size: 0.88rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+    margin-bottom: 1.2rem;
+  }
+
+  .project-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .stack-tag {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 0.2rem 0.5rem;
+    border-radius: 3px;
+  }
+
+  /* ── BLOG ───────────────────────────────────────────── */
+  #blog {
+    border-top: 1px solid var(--border);
+  }
+
+  .posts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .post-row {
+    display: grid;
+    grid-template-columns: 100px 1fr auto;
+    align-items: baseline;
+    gap: 2rem;
+    padding: 1.4rem 0;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+    transition: background 0.15s;
+  }
+
+  .post-row:first-child { border-top: 1px solid var(--border); }
+
+  .post-row:hover .post-title { color: var(--accent); }
+
+  .post-date {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .post-title {
+    font-size: 0.95rem;
+    color: var(--text);
+    transition: color 0.2s;
+  }
+
+  .post-cat {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--accent2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* ── CONTACT ────────────────────────────────────────── */
+  #contact {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    text-align: center;
+  }
+
+  .contact-inner {
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .contact-inner h2 { text-align: center; }
+
+  .contact-inner p {
+    color: var(--text-dim);
+    margin-bottom: 2.5rem;
+  }
+
+  .contact-links {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  /* ── FOOTER ─────────────────────────────────────────── */
+  footer {
+    padding: 2rem clamp(1.5rem, 8vw, 8rem);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  footer p {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .footer-stack {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  /* ── TERMINAL BLINK ─────────────────────────────────── */
+  .cursor {
+    display: inline-block;
+    width: 0.55ch;
+    height: 1em;
+    background: var(--accent);
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0; }
+  }
+
+  /* ── RESPONSIVE ─────────────────────────────────────── */
+  @media (max-width: 768px) {
+    .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .post-row   { grid-template-columns: 1fr; gap: 0.3rem; }
+    .post-cat   { display: none; }
+    .nav-links  { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skill-fill { animation: none; }
+    .cursor     { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#home">greenbot<span>.dev</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#blog">Blog</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <div class="hero-eyebrow">Embedded Systems · AI Platform · Firmware</div>
+  <h1>
+    <span class="dim">// </span>Building<br>
+    <span class="hi">low-level</span><br>
+    systems<span class="cursor"></span>
+  </h1>
+  <p class="hero-sub">
+    Engineer working at the intersection of hardware and software — from bare-metal firmware and Linux kernel modules to AI inference platform tooling. Based in Nashville, TN.
+  </p>
+  <div class="hero-tags">
+    <span class="tag">C / Embedded</span>
+    <span class="tag">Linux Kernel</span>
+    <span class="tag">AUTOSAR</span>
+    <span class="tag">ISO 26262</span>
+    <span class="tag">CAN / CANopen</span>
+    <span class="tag">PCIe · I2C · SPI · JTAG</span>
+    <span class="tag">AI Inference</span>
+    <span class="tag">BSP / Bootloader</span>
+  </div>
+  <div class="hero-cta">
+    <a href="#projects" class="btn btn-primary">View Projects</a>
+    <a href="#contact" class="btn btn-ghost">Get in Touch</a>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">01 — About</div>
+  <h2>Who I Am</h2>
+  <div class="about-grid">
+    <div class="about-bio">
+      <p>
+        I'm an embedded systems engineer with deep roots in automotive E&amp;E and a growing focus on AI inference platform software. My work lives close to the metal — writing firmware, developing device drivers, bringing up boards, and building the tooling that makes complex hardware reliable.
+      </p>
+      <p>
+        With a background spanning Canadian construction operations and U.S. IT/biometric security software, I bring a practical, cross-disciplinary perspective to every engineering challenge. Currently pursuing opportunities in automotive requirements engineering and AI platform systems.
+      </p>
+      <p>
+        When I'm not debugging kernel panics or reading datasheets, I'm exploring Chinese Buddhist philosophy, tracking real estate markets, and automating things that probably didn't need automating.
+      </p>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-row">
+        <div class="skill-meta">
+          <span class="skill-name">C / Embedded Systems</span>
+          <span class="skill-level">Expert</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill" style="width:92%"></div></div>
+      </div>
+      <div class="skill-row">
+        <div class="skill-meta">
+          <span class="skill-name">Automotive Protocols (CAN, CANopen)</span>
+          <span class="skill-level">Advanced</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill" style="width:85%"></div></div>
+      </div>
+      <div class="skill-row">
+        <div class="skill-meta">
+          <span class="skill-name">AUTOSAR / ISO 26262</span>
+          <span class="skill-level">Advanced</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill" style="width:80%"></div></div>
+      </div>
+      <div class="skill-row">
+        <div class="skill-meta">
+          <span class="skill-name">Linux Kernel / Device Drivers</span>
+          <span class="skill-level">Intermediate</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill" style="width:65%"></div></div>
+      </div>
+      <div class="skill-row">
+        <div class="skill-meta">
+          <span class="skill-name">PCIe / I2C / SPI / JTAG</span>
+          <span class="skill-level">Intermediate</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill" style="width:62%"></div></div>
+      </div>
+      <div class="skill-row">
+        <div class="skill-meta">
+          <span class="skill-name">Python / Rust / TypeScript</span>
+          <span class="skill-level">Intermediate</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill" style="width:58%"></div></div>
+      </div>
+      <div class="skill-row">
+        <div class="skill-meta">
+          <span class="skill-name">Biometric / Security Systems</span>
+          <span class="skill-level">Advanced</span>
+        </div>
+        <div class="skill-bar"><div class="skill-fill" style="width:78%"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label">02 — Projects</div>
+  <h2>Selected Work</h2>
+  <div class="projects-grid">
+
+    <div class="project-card">
+      <div class="project-type">Embedded / Automotive</div>
+      <div class="project-title">CANopen Stack Implementation</div>
+      <p class="project-desc">
+        Full CANopen protocol stack implementation in C for an automotive ECU. Covers object dictionary, SDO/PDO handling, NMT state machine, and heartbeat monitoring. Tested on real CAN hardware.
+      </p>
+      <div class="project-stack">
+        <span class="stack-tag">C</span>
+        <span class="stack-tag">CANopen</span>
+        <span class="stack-tag">CAN</span>
+        <span class="stack-tag">AUTOSAR</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-type">iOS App</div>
+      <div class="project-title">eBookReader</div>
+      <p class="project-desc">
+        Native iOS ebook reader app built in Xcode with Swift. Supports EPUB parsing, custom rendering, bookmarks, and reading progress tracking. Ongoing active development.
+      </p>
+      <div class="project-stack">
+        <span class="stack-tag">Swift</span>
+        <span class="stack-tag">Xcode</span>
+        <span class="stack-tag">iOS</span>
+        <span class="stack-tag">EPUB</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-type">Trading Automation</div>
+      <div class="project-title">BTC Auto-Trader</div>
+      <p class="project-desc">
+        Automated Bitcoin trading system integrating the Anthropic Claude API and Binance exchange. Uses AI-driven signal generation with rule-based risk controls for live execution.
+      </p>
+      <div class="project-stack">
+        <span class="stack-tag">Python</span>
+        <span class="stack-tag">Claude API</span>
+        <span class="stack-tag">Binance API</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-type">Security / Biometrics</div>
+      <div class="project-title">Biometric Screening Platform</div>
+      <p class="project-desc">
+        Architected and led development of a biometric and security screening software platform for a U.S. IT subsidiary. Covers identity verification, access control integration, and audit logging.
+      </p>
+      <div class="project-stack">
+        <span class="stack-tag">Biometrics</span>
+        <span class="stack-tag">Security</span>
+        <span class="stack-tag">System Design</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-type">AI Platform (Target)</div>
+      <div class="project-title">Platform Diagnostics Toolchain</div>
+      <p class="project-desc">
+        System-level diagnostics and debugging framework for AI inference hardware. Covers bring-up scripts, JTAG integration, manufacturing test automation, and power/performance profiling hooks.
+      </p>
+      <div class="project-stack">
+        <span class="stack-tag">C</span>
+        <span class="stack-tag">Python</span>
+        <span class="stack-tag">JTAG</span>
+        <span class="stack-tag">PCIe</span>
+        <span class="stack-tag">Linux</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- BLOG -->
+<section id="blog">
+  <div class="section-label">03 — Blog</div>
+  <h2>Technical Writing</h2>
+  <div class="posts-list">
+
+    <a class="post-row" href="#">
+      <span class="post-date">2026-05</span>
+      <span class="post-title">Understanding CANopen SDO vs PDO: When to Use Each and Why</span>
+      <span class="post-cat">Automotive</span>
+    </a>
+
+    <a class="post-row" href="#">
+      <span class="post-date">2026-04</span>
+      <span class="post-title">Writing Your First Linux Device Driver: A Practical Guide</span>
+      <span class="post-cat">Linux</span>
+    </a>
+
+    <a class="post-row" href="#">
+      <span class="post-date">2026-03</span>
+      <span class="post-title">PCIe from an Embedded Engineer's Perspective</span>
+      <span class="post-cat">Hardware</span>
+    </a>
+
+    <a class="post-row" href="#">
+      <span class="post-date">2026-02</span>
+      <span class="post-title">ISO 26262 ASIL Decomposition — What It Actually Means in Practice</span>
+      <span class="post-cat">Automotive</span>
+    </a>
+
+    <a class="post-row" href="#">
+      <span class="post-date">2026-01</span>
+      <span class="post-title">Rust Memory Safety vs C: Notes from an Embedded Developer</span>
+      <span class="post-cat">Systems</span>
+    </a>
+
+    <a class="post-row" href="#">
+      <span class="post-date">2025-12</span>
+      <span class="post-title">Building a BTC Auto-Trader with Claude API and Binance</span>
+      <span class="post-cat">AI / Trading</span>
+    </a>
+
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="section-label" style="text-align:center">04 — Contact</div>
+    <h2>Let's Work Together</h2>
+    <p>Open to roles in embedded systems, automotive requirements engineering, and AI platform software. Also available for consulting on firmware, diagnostics tooling, and security systems.</p>
+    <div class="contact-links">
+      <a href="mailto:hello@greenbot.dev" class="btn btn-primary">Email Me</a>
+      <a href="https://linkedin.com" class="btn btn-ghost" target="_blank">LinkedIn</a>
+      <a href="https://github.com" class="btn btn-ghost" target="_blank">GitHub</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 Greenbot — Nashville, TN</p>
+  <p class="footer-stack">Built with HTML · CSS · Vanilla JS</p>
+</footer>
+
+</body>
+</html>
